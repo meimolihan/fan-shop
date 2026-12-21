@@ -1,17 +1,17 @@
-自动构建发布 v2.1.12
+美化前端UI
 
 ```bash
 docker pull mobufan/fan-shop:latest
 ```
 ```bash
-docker pull mobufan/fan-shop:v2.1.12
+docker pull mobufan/fan-shop:v2.2.0
 ```
 
 ```bash
 docker pull ghcr.io/meimolihan/fan-shop:latest
 ```
 ```bash
-docker pull ghcr.io/meimolihan/fan-shop:v2.1.12
+docker pull ghcr.io/meimolihan/fan-shop:v2.2.0
 ```
 
 ## 源码安装

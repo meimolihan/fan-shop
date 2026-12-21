@@ -1100,3 +1100,118 @@ html[data-theme="dark"] .forgot-container {
 html[data-theme="dark"] .logo p {
     color: #94a3b8;
 }
+
+/* ============================================================
+   UI 审查修复补丁（13 条）—— append-only，仅补色彩，不动布局/DOM
+   暗色规则统一套用项目根选择器 html[data-theme="dark"]
+   ============================================================ */
+
+/* 修复问题#1：等级徽标 warning/error/success 暗色下浅底浅字，压暗底色并改浅字 */
+html[data-theme="dark"] .level-badge.warning {
+    background: rgba(245, 158, 11, 0.18);
+    color: #fcd34d;
+}
+html[data-theme="dark"] .level-badge.error {
+    background: rgba(239, 68, 68, 0.18);
+    color: #fca5a5;
+}
+html[data-theme="dark"] .level-badge.success {
+    background: rgba(16, 185, 129, 0.18);
+    color: #6ee7b7;
+}
+
+/* 修复问题#2：版本状态徽标 latest/available/error 暗色下浅底浅字，压暗并改浅字 */
+html[data-theme="dark"] .update-status.latest {
+    background: rgba(16, 185, 129, 0.18);
+    color: #6ee7b7;
+}
+html[data-theme="dark"] .update-status.available {
+    background: rgba(245, 158, 11, 0.18);
+    color: #fcd34d;
+}
+html[data-theme="dark"] .update-status.error {
+    background: rgba(239, 68, 68, 0.18);
+    color: #fca5a5;
+}
+
+/* 修复问题#3：日志详情弹窗明细深字压深底，改为分级浅字 */
+html[data-theme="dark"] .detail-log-item.info { color: #94a3b8; }
+html[data-theme="dark"] .detail-log-item.success { color: #6ee7b7; }
+html[data-theme="dark"] .detail-log-item.warning { color: #fcd34d; }
+html[data-theme="dark"] .detail-log-item.error { color: #fca5a5; }
+
+/* 修复问题#4：趋势标签深绿字对比不足，改浅绿并保留低饱和柔底 */
+html[data-theme="dark"] .card-trend.positive {
+    background: rgba(16, 185, 129, 0.16);
+    color: #6ee7b7;
+}
+
+/* 修复问题#5：改密页提示深字压深底，提升为可读浅字（ID 选择器需同级对抗） */
+html[data-theme="dark"] #passwordHelp { color: #94a3b8; }
+html[data-theme="dark"] #passwordMessage { color: #fca5a5; }
+html[data-theme="dark"] #passwordMessage.success { color: #6ee7b7; }
+
+/* 修复问题#6：端口链接浅紫底透底，改半透明紫底+浅紫字 */
+html[data-theme="dark"] .container-port-links a,
+html[data-theme="dark"] .detail-port-item a {
+    background: rgba(99, 102, 241, 0.16);
+    border-color: rgba(129, 140, 248, 0.42);
+    color: #a5b4fc;
+}
+html[data-theme="dark"] .container-port-links a:hover {
+    background: rgba(99, 102, 241, 0.26);
+    border-color: #818cf8;
+}
+
+/* 修复问题#7：网络提示条浅底透底，压暗并改浅字 */
+html[data-theme="dark"] .network-message.success {
+    background: rgba(16, 185, 129, 0.14);
+    color: #6ee7b7;
+    border-color: rgba(16, 185, 129, 0.3);
+}
+html[data-theme="dark"] .network-message.error {
+    background: rgba(239, 68, 68, 0.14);
+    color: #fca5a5;
+    border-color: rgba(239, 68, 68, 0.3);
+}
+
+/* 修复问题#8：代理/加速提示浅底透底，压暗并改浅字 */
+html[data-theme="dark"] .proxy-hint {
+    background: rgba(16, 185, 129, 0.12);
+    color: #6ee7b7;
+}
+html[data-theme="dark"] .mirror-tips {
+    background: rgba(14, 165, 233, 0.12);
+    color: #7dd3fc;
+}
+html[data-theme="dark"] .mirror-tips a { color: #93c5fd; }
+
+/* 修复问题#9~#12：移动端可点击热区补足至 44px（仅补尺寸，不动 margin/padding 布局） */
+@media (max-width: 768px) {
+    .user-table .action-btn,
+    .btn-detail { min-height: 44px; }
+    .toolbar-btn { min-width: 44px; min-height: 44px; }
+    .ai-floating-icon-button,
+    .ai-floating-copy,
+    .ai-floating-send { width: 44px; height: 44px; }
+}
+
+/* 修复问题#13：触屏设备清理卡片 hover 残留（背景复位属色彩范畴；位移复位需你确认，见风险②） */
+@media (hover: none) {
+    .card:hover,
+    .image-card:hover,
+    .repo-card:hover,
+    .recommend-card:hover,
+    .action-btn:hover { background-color: transparent; }
+}
+
+/* ============================================================
+   方案A：切换按钮上移至退出按钮上方，避开左下角遮挡
+   ============================================================ */
+/* 切换按钮上移至退出按钮上方，避开遮挡 */
+.theme-toggle { bottom: 88px; }
+
+/* 移动端抽屉展开时隐藏，避免按钮浮在抽屉导航上 */
+@media (max-width: 768px) {
+    body.sidebar-open .theme-toggle { opacity: 0; pointer-events: none; }
+}

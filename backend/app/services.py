@@ -4591,6 +4591,47 @@ def remove_backup(backup_id: int) -> Dict:
         log_service.error(f"删除备份失败: {backup_id} - {str(e)}", 'backup')
         return {"success": False, "message": f"删除失败: {str(e)}"}
 
+def clean_old_backups(days: int = 30) -> Dict:
+    """清理超过指定天数的旧备份（同时删除数据库记录与备份文件）。"""
+    try:
+        backups = get_all_backups_list()
+        now = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=8)))
+        cutoff = now - datetime.timedelta(days=days)
+
+        deleted = 0
+        failed = 0
+        for backup in backups:
+            created_at = backup.get('created_at', '')
+            if not created_at:
+                continue
+            try:
+                created = datetime.datetime.fromisoformat(created_at)
+                if created.tzinfo is None:
+                    created = created.replace(tzinfo=datetime.timezone(datetime.timedelta(hours=8)))
+            except (ValueError, TypeError):
+                log_service.warning(f"备份 {backup.get('id')} 时间格式异常，跳过: {created_at}", 'backup')
+                continue
+
+            if created >= cutoff:
+                continue
+
+            result = remove_backup(backup['id'])
+            if result.get('success'):
+                deleted += 1
+            else:
+                failed += 1
+
+        log_service.info(f"旧备份清理完成: 删除 {deleted} 个，失败 {failed} 个（阈值 {days} 天）", 'backup')
+        return {
+            "success": True,
+            "message": f"清理完成，删除 {deleted} 个旧备份" + (f"，失败 {failed} 个" if failed else ""),
+            "deleted": deleted,
+            "failed": failed,
+        }
+    except Exception as e:
+        log_service.error(f"清理旧备份失败: {str(e)}", 'backup')
+        return {"success": False, "message": f"清理失败: {str(e)}"}
+
 def restore_backup(backup_id: int) -> Dict:
     """恢复备份"""
     try:

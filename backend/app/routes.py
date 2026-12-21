@@ -58,6 +58,7 @@ from .services import (
     get_all_backups_list,
     get_backups_for_container,
     remove_backup,
+    clean_old_backups,
     restore_backup,
     get_backup_by_id,
     get_docker_info,
@@ -1142,6 +1143,16 @@ async def list_backups():
     """获取所有备份列表"""
     backups = get_all_backups_list()
     return backups
+
+@router.post("/backups/clean")
+async def clean_old_backups_endpoint():
+    """清理超过30天的旧备份（须在 /backups/{backup_id} 之前注册，避免 clean 被当作 int 解析）"""
+    result = clean_old_backups(days=30)
+    if result.get("success"):
+        notify_apprise("旧备份清理完成", result.get("message", "已清理旧备份"), "success", "backup")
+        return result
+    notify_apprise("旧备份清理失败", result.get("message", "未知错误"), "failure", "backup")
+    raise HTTPException(status_code=500, detail=result.get("message", "清理失败"))
 
 @router.get("/backups/{backup_id}")
 async def get_backup_detail(backup_id: int):
